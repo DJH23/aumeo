@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:padding="8.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <VideoView android:layout_gravity="center_horizontal" android:id="@id/videoView" android:visibility="gone" android:layout_width="280.0dip" android:layout_height="280.0dip" />
+    <ImageView android:layout_gravity="center_horizontal" android:id="@id/imageview_intro" android:layout_width="280.0dip" android:layout_height="280.0dip" android:src="@drawable/logo_only" />
+    <TextView android:layout_gravity="center_horizontal" android:id="@id/textview_description" android:padding="8.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hihihihihihihi" />
+    <LinearLayout android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <Button android:id="@id/button_gotit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/gotIt" />
+        <Button android:id="@id/button_next" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Show me how" />
+    </LinearLayout>
+</LinearLayout>

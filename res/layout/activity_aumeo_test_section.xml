@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="#ff191c2b" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <LinearLayout android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <LinearLayout android:orientation="vertical" android:padding="16.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                <TextView android:textAppearance="?android:textAppearanceLarge" android:id="@id/directionTv" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="" />
+                <TextView android:textAppearance="?android:textAppearanceMedium" android:id="@id/toneTv" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="" />
+                <RelativeLayout android:layout_gravity="center" android:id="@id/framelayout_knobContainerMain" android:layout_width="300.0dip" android:layout_height="300.0dip">
+                    <FrameLayout android:layout_gravity="center" android:id="@id/framelayout_knobContainer" android:layout_width="300.0dip" android:layout_height="300.0dip" android:layout_centerInParent="true" />
+                </RelativeLayout>
+                <FrameLayout android:gravity="center" android:layout_gravity="center" android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                        <LinearLayout android:gravity="center" android:orientation="horizontal" android:paddingBottom="8.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                            <View android:id="@id/dot1" android:background="@drawable/dot_bright" android:layout_width="16.0dip" android:layout_height="16.0dip" android:layout_margin="8.0dip" />
+                            <View android:id="@id/dot2" android:background="@drawable/dot_bright" android:layout_width="16.0dip" android:layout_height="16.0dip" android:layout_margin="8.0dip" />
+                            <View android:id="@id/dot3" android:background="@drawable/dot_bright" android:layout_width="16.0dip" android:layout_height="16.0dip" android:layout_margin="8.0dip" />
+                            <View android:id="@id/dot4" android:background="@drawable/dot_bright" android:layout_width="16.0dip" android:layout_height="16.0dip" android:layout_margin="8.0dip" />
+                            <View android:id="@id/dot5" android:background="@drawable/dot_bright" android:layout_width="16.0dip" android:layout_height="16.0dip" android:layout_margin="8.0dip" />
+                            <View android:id="@id/dot6" android:background="@drawable/dot_bright" android:layout_width="16.0dip" android:layout_height="16.0dip" android:layout_margin="8.0dip" />
+                            <View android:id="@id/dot7" android:background="@drawable/dot_bright" android:layout_width="16.0dip" android:layout_height="16.0dip" android:layout_margin="8.0dip" />
+                            <View android:id="@id/dot8" android:background="@drawable/dot_bright" android:layout_width="16.0dip" android:layout_height="16.0dip" android:layout_margin="8.0dip" />
+                        </LinearLayout>
+                        <Button android:layout_gravity="center" android:id="@id/confirmBt" android:padding="16.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/next" android:soundEffectsEnabled="false" style="@style/DarkBackgroundButton" />
+                    </LinearLayout>
+                </FrameLayout>
+                <TextView android:id="@id/tvDebug" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="TextView" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:id="@id/framelayout_hint" android:background="#99000000" android:visibility="gone" android:clickable="true" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <TextView android:textSize="20.0sp" android:textColor="#ff010101" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/textview_hint2" android:background="#ffffffff" android:padding="8.0dip" android:visibility="gone" android:clickable="true" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="400.0dip" android:text="@string/createProfileStr" />
+        <ImageView android:layout_gravity="center_horizontal" android:id="@id/imageview_hint1" android:visibility="gone" android:clickable="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="80.0dip" android:src="@drawable/hint_arrow" />
+    </FrameLayout>
+</FrameLayout>
