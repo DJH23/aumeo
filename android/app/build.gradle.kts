@@ -10,8 +10,8 @@ android {
         applicationId = "io.github.djh23.aumeo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.5"
+        versionCode = 6
+        versionName = "0.6"
     }
     // Signed with the local debug key, so that it installs over earlier versions from the same computer.
     buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }

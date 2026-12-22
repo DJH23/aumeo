@@ -87,7 +87,8 @@ the device tested may have a different build of version 59.
   brief speed-ups. On the device tested, setting the phone to 44.1 kHz fixed this, until the
   Aumeo disconnected. The phone goes back to 48 kHz each time it reconnects. Aumeo EQ sets it again
   at each connection, which works on the phone tested.
-- The filters assume 48 kHz. For Bluetooth music they would land about 8% low.
+- The filters assume 48 kHz, which is right by cable. For Bluetooth music they would land about 8% low,
+  so send each frequency multiplied by 48000 / 44100.
 - The device repeats the checksum but does not check it.
 - With a cable plugged in, some questions may go unanswered.
 - Two single-byte commands, sent as 10 bytes padded with zeros, turn the effect on (`F2`) and off (`F3`).

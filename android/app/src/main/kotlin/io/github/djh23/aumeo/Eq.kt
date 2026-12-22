@@ -21,7 +21,11 @@ object Eq {
     const val MAX_DB = 12f
     const val MAX_BALANCE_DB = 10f
 
-    private const val SAMPLE_RATE = 48000.0
+    /** The rate of Bluetooth music. By cable it is 48 kHz, which changes these sums very little. */
+    private const val SAMPLE_RATE = 44100.0
+
+    /** The device always works out its filters for this rate. */
+    private const val DEVICE_RATE = 48000.0
     private val CHECKED_HZ = List(200) { 20.0 * 1000.0.pow(it / 199.0) }
 
     /** The bands to send, for [BANDS] or [ALL_BANDS]. Boosts are scaled down together if they add up to more than [MAX_DB]. */
@@ -60,6 +64,13 @@ object Eq {
         fun ear(gains: List<Float>, by: Double) = bands(gains).let { if (by < 0.1) it else lowered(it, by) }
         return ear(left, l) to ear(right, r)
     }
+
+    /**
+     * The same filters, with the frequencies to send so that they land in the right place over
+     * Bluetooth. Without this they land 8% low. By cable, send them unchanged.
+     */
+    fun forBluetooth(bands: List<Band>): List<Band> =
+        bands.map { it.copy(hz = (it.hz * DEVICE_RATE / SAMPLE_RATE).roundToInt()) }
 
     /** All 15 filters, spread out so that together they can also turn everything down evenly. */
     private val SPREAD_HZ = listOf(25, 50, 80, 125, 250, 500, 1000, 1400, 2000, 2800, 4000, 8000, 12000, 16500, 20000)

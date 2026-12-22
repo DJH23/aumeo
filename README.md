@@ -21,6 +21,7 @@ The Aumeo is a small box that sits between your phone and your wired headphones,
 - **Balance.** Makes one ear quieter if the other sounds too soft.
 - **Avoid distortion.** Turns other sounds down instead of boosting.
 - **Slow music fix.** Asks your phone for the sample rate the Aumeo needs.
+- **Bluetooth or cable.** Keeps the bands at the right frequencies for either.
 - **Profiles.** Keep as many as you like on your phone. The Aumeo holds one at a time, and keeps it when it is switched off.
 
 ## Fixes compared with the original app
@@ -92,7 +93,7 @@ To suggest a model for everyone, [open an issue](https://github.com/DJH23/aumeo/
 
 - Headphone corrections are estimates.
 - The hearing test cannot set 50 Hz or 16 kHz, because the Aumeo has no test tones for them. That is why they are off by default.
-- Over Bluetooth, each EQ band lands about 8% lower than its label.
+- The Aumeo runs at a different speed by cable than over Bluetooth. Each profile has a **Bluetooth** or **Cable** choice that keeps the EQ bands on their labels.
 - **Do not use the old AumeoHub app's firmware menu.** A failed update could break the Aumeo for good. Aumeo EQ never changes the firmware.
 
 ## For developers

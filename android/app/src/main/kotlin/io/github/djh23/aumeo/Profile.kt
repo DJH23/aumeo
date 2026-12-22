@@ -20,6 +20,8 @@ data class Profile(
     val extraBands: Boolean = false,
     val extraLeft: List<Float> = listOf(0f, 0f),
     val extraRight: List<Float> = listOf(0f, 0f),
+    /** Whether music arrives by cable instead of Bluetooth. */
+    val cable: Boolean = false,
 ) {
     /** The gains in all of [Eq.ALL_BANDS], used or not. */
     fun allBands(rightEar: Boolean): List<Float> {
@@ -38,7 +40,7 @@ object Profiles {
             .put("right", JSONArray(it.right.map(Float::toDouble)))
             .put("number", it.number ?: JSONObject.NULL)
             .put("avoidDistortion", it.avoidDistortion).put("balance", it.balance.toDouble())
-            .put("extraBands", it.extraBands)
+            .put("extraBands", it.extraBands).put("cable", it.cable)
             .put("extraLeft", JSONArray(it.extraLeft.map(Float::toDouble)))
             .put("extraRight", JSONArray(it.extraRight.map(Float::toDouble)))
     }).toString()
@@ -50,10 +52,12 @@ object Profiles {
             Profile(
                 item.getLong("id"), item.getString("name"),
                 gains(item.getJSONArray("left")), gains(item.getJSONArray("right")),
-                if (item.isNull("number")) null else item.getLong("number"),
+                // Before version 0.6 the bands were sent at the wrong frequencies, so it needs sending again.
+                if (item.isNull("number") || !item.has("cable")) null else item.getLong("number"),
                 item.optBoolean("avoidDistortion"),
                 item.optDouble("balance", 0.0).toFloat(),
                 item.optBoolean("extraBands"), extra(item, "extraLeft"), extra(item, "extraRight"),
+                item.optBoolean("cable"),
             )
         }
     }

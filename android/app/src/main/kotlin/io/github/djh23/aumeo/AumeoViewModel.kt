@@ -117,6 +117,8 @@ class AumeoViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun setBalance(db: Float) = replace(selected.copy(balance = db, number = null))
 
+    fun setCable(on: Boolean) = replace(selected.copy(cable = on, number = null))
+
     fun setAvoidDistortion(on: Boolean) = replace(selected.copy(avoidDistortion = on, number = null))
 
     fun chooseHeadphones(choice: Headphones) {
@@ -250,7 +252,7 @@ class AumeoViewModel(private val app: Application) : AndroidViewModel(app) {
             store.edit { putStringSet(SENT, sent + number.toString()) }
             val (left, right) = Eq.filters(
                 profile.used(rightEar = false), profile.used(rightEar = true), profile.avoidDistortion, profile.balance,
-            )
+            ).let { (l, r) -> if (profile.cable) l to r else Eq.forBluetooth(l) to Eq.forBluetooth(r) }
             open.store(left, right, number) {
                 viewModelScope.launch { if (sending != null) sending = it }
             }

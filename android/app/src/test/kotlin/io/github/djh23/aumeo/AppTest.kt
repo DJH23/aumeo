@@ -162,6 +162,14 @@ class AppTest {
         assertEquals(List(10) { 0f }, model.selected.used(rightEar = true))
     }
 
+    @Test fun choosesCableOrBluetooth() {
+        val model = ViewModelProvider(rule.activity)[AumeoViewModel::class.java]
+        assertEquals(false, model.selected.cable)
+        rule.onNodeWithText("Cable").performScrollTo().performClick()
+        assertTrue(model.selected.cable)
+        picture("cable")
+    }
+
     @Test fun sendingIsShownAtTheBottom() {
         val model = ViewModelProvider(rule.activity)[AumeoViewModel::class.java]
         rule.onNodeWithText("Connect to send").assertIsDisplayed()

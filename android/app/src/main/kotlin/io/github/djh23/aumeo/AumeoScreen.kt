@@ -110,7 +110,7 @@ private fun DeviceCard(model: AumeoViewModel, onConnect: () -> Unit) {
                         is Link.On -> {
                             val stored = model.profiles.find { it.number != null && it.number == link.info.profile }
                             "Battery ${link.info.battery ?: "?"}%  ·  Firmware ${link.info.firmware}\n" +
-                                "Profile: ${stored?.name ?: "not one saved here"}" +
+                                "Profile: ${stored?.name ?: if (model.wouldReplaceUnknown) "not one saved here" else "an earlier version"}" +
                                 if (link.info.effectOn == false) "\nEffect off: press the dial to turn it on" else ""
                         }
                     }
@@ -217,6 +217,11 @@ private fun Equaliser(model: AumeoViewModel) {
                 )
                 Text(value, Modifier.width(76.dp), color = dim, textAlign = TextAlign.End)
             }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Music arrives by", Modifier.weight(1f))
+            FilterChip(!profile.cable, { model.setCable(false) }, { Text("Bluetooth") })
+            FilterChip(profile.cable, { model.setCable(true) }, { Text("Cable") })
         }
         TextButton({ change(List(Eq.ALL_BANDS.size) { 0f }) }) { Text("Reset to flat") }
 

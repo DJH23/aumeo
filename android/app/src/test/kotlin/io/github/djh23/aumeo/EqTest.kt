@@ -86,9 +86,47 @@ class EqTest {
         )
     }
 
+    /** What the device does with [bands]: it designs for 48 kHz, then plays at [rate]. */
+    private fun played(bands: List<Band>, hz: Double, rate: Double) = bands.sumOf { band ->
+        val a = Math.pow(10.0, band.gainDb / 40.0)
+        val w0 = 2 * Math.PI * band.hz / 48000
+        val alpha = Math.sin(w0) / (2 * band.width.q)
+        val w = 2 * Math.PI * hz / rate
+        fun size(c0: Double, c2: Double) = Math.hypot(
+            c0 - 2 * Math.cos(w0) * Math.cos(w) + c2 * Math.cos(2 * w),
+            -2 * Math.cos(w0) * Math.sin(w) + c2 * Math.sin(2 * w),
+        )
+        20 * Math.log10(size(1 + alpha * a, 1 - alpha * a) / size(1 + alpha / a, 1 - alpha / a))
+    }
+
+    @Test fun bandsLandOnTheirLabels() {
+        for (hz in Eq.ALL_BANDS) {
+            val wanted = listOf(Band(hz, 6f, Width.VERY_NARROW))
+            fun peak(sent: List<Band>, rate: Double) =
+                (0..4000).map { hz * (0.8 + it / 10000.0) }.filter { it < rate / 2 }.maxBy { played(sent, it, rate) }
+            assertEquals("Bluetooth", 1.0, peak(Eq.forBluetooth(wanted), 44100.0) / hz, 0.01)
+            assertEquals("Cable", 1.0, peak(wanted, 48000.0) / hz, 0.01)
+            // The fault this corrects.
+            assertEquals("Uncorrected", 0.919, peak(wanted, 44100.0) / hz, 0.01)
+        }
+    }
+
+    @Test fun nothingSentIsTooHighOrTooLoudEitherWay() {
+        val gains = listOf(12f, 5.5f, 9f, 0.5f, 0f, 0.5f, 8f, 8f, 9.5f, 12f)
+        for (avoid in listOf(true, false)) {
+            val sent = Eq.filters(gains, gains, avoid).first
+            val limit = if (avoid) 0.6 else 12.5
+            for ((bands, rate) in listOf(Eq.forBluetooth(sent) to 44100.0, sent to 48000.0)) {
+                assertTrue(bands.all { it.hz < 24000 })
+                val loudest = (0..400).maxOf { played(bands, 20.0 * Math.pow(1000.0, it / 400.0), rate) }
+                assertTrue("$loudest", loudest <= limit)
+            }
+        }
+    }
+
     @Test fun oldProfilesStillLoad() {
         val old = """[{"id":1,"name":"Old","left":[0,0,0,0,0,0,0,1],"right":[0,0,0,0,0,0,0,0],"number":5}]"""
-        assertEquals(Profile(1, "Old", left = List(7) { 0f } + 1f, number = 5), Profiles.fromJson(old).single())
+        assertEquals(Profile(1, "Old", left = List(7) { 0f } + 1f, number = null), Profiles.fromJson(old).single())
     }
 
     @Test fun nonsenseIsRefused() {
@@ -99,7 +137,7 @@ class EqTest {
     @Test fun profilesSurviveSaving() {
         val profiles = listOf(
             Profile(1, "Música \"1\"", left = flat.map { -3.5f }, number = 1567966912784, avoidDistortion = true, balance = -2.5f,
-                extraBands = true, extraLeft = listOf(1f, 2f), extraRight = listOf(-3f, 4.5f)),
+                extraBands = true, extraLeft = listOf(1f, 2f), extraRight = listOf(-3f, 4.5f), cable = true),
             Profile(2, "Flat"),
         )
         assertEquals(profiles, Profiles.fromJson(Profiles.toJson(profiles)))
