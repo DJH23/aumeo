@@ -31,6 +31,7 @@ These problems came up while studying the maker's app, AumeoHub, and testing the
 | Problem | Aumeo EQ |
 |---|---|
 | Music over Bluetooth could play slowly, with brief speed-ups | Asks the phone for the right sample rate each time the Aumeo connects |
+| Over Bluetooth, every EQ band landed about 8% too low. The Aumeo's firmware causes this, and AumeoHub did not correct it | Sends corrected frequencies, so each band lands on its label. See [Bluetooth or cable](#bluetooth-or-cable) |
 | AumeoHub's hearing test started each ear at the loudest level | Starts quiet and rises in small steps |
 | AumeoHub had no limit on boosts. In a search of possible results, some reached +40 dB | Boosts never add up to more than 12 dB |
 | AumeoHub repeated a filter command if the Aumeo did not answer, which can overwrite its memory | Never repeats one. The transfer stops, and you send the profile again |
@@ -81,6 +82,18 @@ Take the test again for each pair of headphones you use.
 
 **The hearing test stopped and music is silent.** Turn the Aumeo off and on.
 
+## Bluetooth or cable
+
+Below the equaliser, each profile has a **Music arrives by** choice. Leave it on **Bluetooth** unless your music reaches the Aumeo through a cable. If you change it, send the profile again.
+
+**Why it matters:** the Aumeo always works out its EQ as if music arrived at 48,000 samples a second. That is right by cable, but Bluetooth music plays at 44,100. Without a correction, everything shifts down by about 8%, so the 1 kHz slider would really change about 920 Hz.
+
+With **Bluetooth**, the app sends slightly higher frequencies to cancel this out. With **Cable**, it sends them unchanged. If you use both, make a copy of your profile with **New** and set one to each.
+
+This comes from reading the maker's firmware files. It has not been measured on a device.
+
+**Updating from version 0.5?** Send your profile again. The Aumeo keeps the old frequencies until you do.
+
 ## Your headphones are not listed
 
 1. In the hearing test, tap **Change**, then **Not here? Add my headphones** at the bottom of the list.
@@ -93,7 +106,6 @@ To suggest a model for everyone, [open an issue](https://github.com/DJH23/aumeo/
 
 - Headphone corrections are estimates.
 - The hearing test cannot set 50 Hz or 16 kHz, because the Aumeo has no test tones for them. That is why they are off by default.
-- The Aumeo runs at a different speed by cable than over Bluetooth. Each profile has a **Bluetooth** or **Cable** choice that keeps the EQ bands on their labels.
 - **Do not use the old AumeoHub app's firmware menu.** A failed update could break the Aumeo for good. Aumeo EQ never changes the firmware.
 
 ## For developers
