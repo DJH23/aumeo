@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <ImageView android:layout_gravity="center" android:layout_width="280.0dip" android:layout_height="280.0dip" android:layout_margin="8.0dip" android:src="@drawable/logo_only" />
-    <TextView android:layout_gravity="center" android:padding="8.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/instructionToStart" />
-    <TextView android:layout_gravity="center" android:id="@id/textview_progressLine" android:padding="8.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-    <Button android:enabled="false" android:layout_gravity="center" android:id="@id/button_start" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Start" />
-</LinearLayout>

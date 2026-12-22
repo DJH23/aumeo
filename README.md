@@ -1,111 +1,121 @@
-# Aumeo Audio — Patched Companion App
+<img src="docs/images/icon.png" width="96" alt="Aumeo EQ icon">
 
-**Decompiled and patched source for the ULTRASONE Aumeo Audio companion Android app (v1.0.0 Beta 2).**
+# Aumeo EQ
 
-The [Aumeo Audio](https://web.archive.org/web/2018*/aumeo.audio) was a personal hearing-profile device that clipped onto your headphone cable and EQ'd audio in real-time based on a per-ear audiometric test. The company (Acecomm Group / Moshi Audio) shut down, taking the registration server with it. Without the server the official app refuses to function, bricking every unit still in use.
+**A free Android app that brings the Aumeo V.1 headphone device back to life.**
 
-This repository contains the full apktool-decompiled smali source with patches that restore functionality on modern Android devices **without any server dependency**.
+The Aumeo is a small box that sits between your phone and your wired headphones, and adjusts music to suit each of your ears. The maker appears to have stopped supporting it. This app replaces the maker's AumeoHub app. It needs no account and has no internet access.
 
----
+| Equaliser | Your headphones | Hearing test | Result |
+|---|---|---|---|
+| <img src="docs/images/equaliser.png" width="190" alt="A separate equaliser for each ear"> | <img src="docs/images/headphones.png" width="190" alt="A searchable list of headphones"> | <img src="docs/images/hearing-test.png" width="190" alt="The hearing test, with one large button"> | <img src="docs/images/result.png" width="190" alt="The quietest level heard in each ear"> |
 
-## Patches Applied
+> [!NOTE]
+> This is an unofficial hobby project. It has only been tried on one Aumeo V.1 (firmware 59) and one Android phone. The hearing test is for adjusting music. It is not a medical test.
 
-### 1. Registration / Login Bypass
-The app originally required account creation and login against `api.aumeo.audio` (now dead). Patched to skip the registration/login flow entirely and proceed directly to the main activity.
+## What it does
 
-**Files:** `LoginActivity.smali`, `RegisterActivity.smali`, `SplashActivity.smali`
+- **Hearing test.** Takes about 4 minutes, using tones made by the Aumeo itself. The result becomes a sound profile for your ears.
+- **Equaliser for each ear.** Eight bands from 125 Hz to 12 kHz, plus optional 50 Hz and 16 kHz.
+- **Headphone correction.** Choose from over 60 wired models, or add your own.
+- **Balance.** Makes one ear quieter if the other sounds too soft.
+- **Avoid distortion.** Turns other sounds down instead of boosting.
+- **Slow music fix.** Asks your phone for the sample rate the Aumeo needs.
+- **Profiles.** Keep as many as you like on your phone. The Aumeo holds one at a time, and keeps it when it is switched off.
 
-### 2. Bluetooth LE Permissions for Android 12+
-Android 12 (API 31) introduced the `BLUETOOTH_CONNECT` and `BLUETOOTH_SCAN` runtime permissions. The original app predates this and crashes on scan/connect. Patched to:
-- Declare `BLUETOOTH_CONNECT` and `BLUETOOTH_SCAN` in the manifest with `android:maxSdkVersion` removed
-- Request these permissions at runtime before BLE operations
+## Fixes compared with the original app
 
-**Files:** `AndroidManifest.xml`, `AumeoDeviceFinderActivity.smali`, `AumeoControlSyncService.smali`
+These problems came up while studying the maker's app, AumeoHub, and testing the Aumeo. Aumeo EQ was written from scratch to avoid them.
 
-### 3. Local Tone Generation (AudioTrack)
-The hearing test requires playing pure tones at specific frequencies and volumes. The original app sends a `0xF5` BLE command telling the Aumeo hardware to generate the tone — but on many units/firmware versions this produces silence. Patched to:
-- Intercept outgoing `0xF5` tone commands in `writeCommand()`
-- Parse the frequency index, volume, and ear-side bytes
-- Generate a phase-correct sine wave locally via `android.media.AudioTrack`
-- Apply a smooth fade-in/fade-out envelope to eliminate clicks
-- Stop playback cleanly when a stop command (`volume = 0`) arrives
+| Problem | Aumeo EQ |
+|---|---|
+| Music over Bluetooth could play slowly, with brief speed-ups | Asks the phone for the right sample rate each time the Aumeo connects |
+| AumeoHub's hearing test started each ear at the loudest level | Starts quiet and rises in small steps |
+| AumeoHub had no limit on boosts. In a search of possible results, some reached +40 dB | Boosts never add up to more than 12 dB |
+| AumeoHub repeated a filter command if the Aumeo did not answer, which can overwrite its memory | Never repeats one. The transfer stops, and you send the profile again |
+| AumeoHub sent the wrong width for some filters | Sends the width it calculated with |
+| AumeoHub's firmware menu sent downloads without checking them, even if they were cut short | Has no firmware menu |
 
-This is the single largest patch — it adds a `TonePlayer` helper and hooks the central BLE write path.
+## What you need
 
-**Files:** `AumeoControlSyncService.smali`, `AumeoTestSectionActivity.smali`, `AumeoTestSectionActivity$AppHandler.smali`
+- An Aumeo V.1
+- A phone with Android 8 or newer (Android 13 or newer for the slow music fix)
+- Wired headphones or earphones
 
-### 4. 50 Hz Right-Ear Off-by-One Fix
-The original code has a comparison bug when selecting the ear side for the 50 Hz test frequency. An `if-le` (≤) should be `if-lt` (<), causing the right-ear 50 Hz tone to be sent to the wrong channel.
+There is no iPhone version.
 
-**Files:** `AumeoTestSectionActivity$AppHandler.smali`
+## Install
 
-### 5. Profile Chart — 10 Frequency Bands
-The results chart was hard-coded to display 8 frequency bands. The Aumeo actually tests 10 bands (50 Hz–16 kHz). Patched the chart renderer to show all 10.
+1. On your phone, download the latest APK from [Releases](https://github.com/DJH23/aumeo/releases).
+2. Open it. Android may ask you to allow installs from your browser.
+3. Pair the Aumeo in your phone's Bluetooth settings.
 
-**Files:** `ProfileChartView.smali`
+## Get started
 
-### 6. VerifyError Fixes
-Several classes triggered `java.lang.VerifyError` on modern ART runtimes due to register-type conflicts in exception handlers and missing move-result instructions. Each was fixed at the smali level.
+**Turn the volume down first**, on both the phone and the Aumeo.
 
-**Files:** Various inner-class smali files in `AumeoTestSectionActivity$*.smali`
+1. Open Aumeo EQ and tap **Connect**. Allow the Nearby devices permission if asked.
+2. Tap **Hearing test** and choose your headphones.
+3. Sit somewhere quiet and tap **Start**. Press the button each time you hear a tone.
+4. Tap **Make a profile from this**, then **Send** at the bottom of the screen.
+5. Play music and raise the volume slowly with the Aumeo's dial.
 
----
+Take the test again for each pair of headphones you use.
 
-## Repository Structure
+> [!WARNING]
+> Sending a profile replaces the one on the Aumeo, which cannot be read back. The app asks first if that profile came from somewhere else.
 
+## If something is wrong
+
+**Music sounds slow, with brief speed-ups.** Your phone is probably sending 48 kHz, but the Aumeo plays Bluetooth music at 44.1 kHz. Connect in the app and tap **Music sounds slow? Fix it**. After that, it should run by itself each time the Aumeo connects. This worked on the phone tested, but some phones may refuse. If it does not work:
+
+- On Xiaomi phones, allow **Autostart** for the app.
+- Or, while the Aumeo is connected, open Developer options and set **Bluetooth audio sample rate** to **44.1 kHz**. Your phone may forget this when the Aumeo disconnects.
+
+**It will not connect.** Check that the Aumeo is on, in Bluetooth mode, and not connected to another phone or computer.
+
+**The profile makes no difference.** The effect may be off. Press the Aumeo's dial to turn it on.
+
+**It is too quiet.** Raise the volume with the dial. If that is not enough, turn the volume down, turn off **Avoid distortion** and send the profile again.
+
+**The hearing test stopped and music is silent.** Turn the Aumeo off and on.
+
+## Your headphones are not listed
+
+1. In the hearing test, tap **Change**, then **Not here? Add my headphones** at the bottom of the list.
+2. On [autoeq.app](https://autoeq.app), find your exact model and choose **EqualizerAPO GraphicEq** as the equalizer app.
+3. Download the file and open it in Aumeo EQ.
+
+To suggest a model for everyone, [open an issue](https://github.com/DJH23/aumeo/issues).
+
+## Good to know
+
+- Headphone corrections are estimates.
+- The hearing test cannot set 50 Hz or 16 kHz, because the Aumeo has no test tones for them. That is why they are off by default.
+- Over Bluetooth, each EQ band lands about 8% lower than its label.
+- **Do not use the old AumeoHub app's firmware menu.** A failed update could break the Aumeo for good. Aumeo EQ never changes the firmware.
+
+## For developers
+
+The app is written in Kotlin with Jetpack Compose. You need JDK 17 and the Android SDK.
+
+```bash
+cd android
+./gradlew testDebugUnitTest assembleDebug
 ```
-├── AndroidManifest.xml          # Patched manifest (BLE permissions added)
-├── apktool.yml                  # apktool build metadata
-├── smali/                       # Full decompiled Dalvik bytecode
-│   └── com/acecommgroup/aumeocsrcompanionapp/
-│       ├── AumeoControlSyncService.smali    # BLE comms + tone intercept
-│       ├── AumeoTestSectionActivity*.smali  # Hearing test UI + handlers
-│       ├── AumeoDeviceFinderActivity.smali  # BLE scan + permissions
-│       └── ...
-├── res/                         # Android resources (layouts, drawables, etc.)
-├── original/                    # Original unmodified metadata
-└── README.md
-```
 
-## Building
+An app you build yourself has a different signature, so uninstall the released one first. That deletes its profiles.
 
-1. **Reassemble** with [apktool](https://apktool.org/):
-   ```bash
-   apktool b /path/to/this/repo -o aumeo_patched.apk
-   ```
+| Folder | What is in it |
+|---|---|
+| `android/` | The app and its tests |
+| `docs/` | [PROTOCOL.md](docs/PROTOCOL.md): how to talk to the Aumeo over Bluetooth, and what is still unknown |
+| `tools/` | Python scripts for asking the Aumeo questions and for making the headphone list |
 
-2. **Align:**
-   ```bash
-   zipalign -v 4 aumeo_patched.apk aumeo_aligned.apk
-   ```
+**Never send the `FWU` command.** The maker's firmware files show that it erases the bootloader. Read [the protocol notes](docs/PROTOCOL.md) before sending anything to a device.
 
-3. **Sign** (debug key or your own):
-   ```bash
-   apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android aumeo_aligned.apk
-   ```
+## Credits and licence
 
-4. **Install:**
-   ```bash
-   adb install aumeo_aligned.apk
-   ```
-
-## Aumeo BLE Protocol Notes
-
-| Command | Direction | Description |
-|---------|-----------|-------------|
-| `0xF5`  | App → Device | Play tone: `[freq_index, volume, ear_side]` |
-| `0xF6`  | App → Device | Stop tone |
-| `0xF3`  | App → Device | Write profile EQ data |
-| `0xF1`  | Device → App | Battery level notification |
-
-Frequency indices map to: 50, 100, 200, 500, 1k, 2k, 4k, 8k, 12k, 16k Hz.
-
-## Credits & Legal
-
-- **Original app:** © Acecomm Group Ltd / Moshi Audio — all original assets and code remain their property.
-- **Patches:** Reverse-engineered and applied for personal/archival use under fair-use principles to restore functionality of purchased hardware rendered inoperable by server shutdown.
-- **No affiliation** with ULTRASONE, Acecomm Group, or Moshi Audio.
-
-## License
-
-Patches are provided as-is for educational and personal use. The original app code and assets are proprietary. This repository exists solely to preserve functionality of orphaned hardware.
+- Headphone corrections come from [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen (MIT License), based mostly on measurements by oratory1990.
+- The code in this repository is under the [MIT License](LICENSE).
+- Aumeo and AumeoHub belong to their owners. This project is not connected with them.

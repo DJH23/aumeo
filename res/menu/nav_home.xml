@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<menu
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item android:icon="@drawable/ap_icon_test" android:id="@id/action_createProfile" android:visible="false" android:title="@string/nav_createProfile" app:showAsAction="never" />
-    <item android:icon="@drawable/ap_icon_profile" android:id="@id/action_manageProfiles" android:title="@string/nav_manageProfile" app:showAsAction="never" />
-    <item android:icon="@drawable/ap_icon_upgrade" android:enabled="false" android:id="@id/action_commandSetter" android:visible="false" android:title="@string/nav_commandSetter" app:showAsAction="never" />
-    <item android:icon="@drawable/ap_icon_logout" android:id="@id/action_logout" android:title="@string/nav_logout" app:showAsAction="never" />
-</menu>
